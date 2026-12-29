@@ -1,0 +1,200 @@
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html,
+  body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #020408;
+    color: #eef3fb;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+}
+
+#scene-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+
+#scene-canvas:active {
+  cursor: grabbing;
+}
+
+/* Minimal luxury studio header */
+.hud-header {
+  position: fixed;
+  top: 24px;
+  left: 28px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.hud-header .eyebrow {
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(214, 186, 128, 0.85);
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+
+.hud-header h1 {
+  font-family: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: rgba(244, 248, 255, 0.94);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65);
+}
+
+/* Bottom control bar */
+.hud-controls {
+  position: fixed;
+  bottom: 42px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(10, 16, 28, 0.62);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(182, 212, 248, 0.16);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  z-index: 10;
+}
+
+.btn-primary,
+.btn-icon {
+  appearance: none;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease,
+    border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, #ebc46e 0%, #c9922c 100%);
+  color: #1c1208;
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgba(217, 160, 54, 0.35), inset 0 1px 0 rgba(255, 244, 214, 0.65);
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 22px rgba(235, 196, 110, 0.45), inset 0 1px 0 rgba(255, 248, 224, 0.78);
+}
+
+.btn-primary:active,
+.btn-primary.is-shaking {
+  transform: scale(0.96);
+}
+
+.btn-icon {
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(232, 241, 255, 0.88);
+  padding: 10px 14px;
+  border: 1px solid transparent;
+}
+
+.btn-icon:hover {
+  background: rgba(164, 206, 255, 0.12);
+  color: #ffffff;
+}
+
+.btn-icon[aria-pressed='true'] {
+  background: rgba(122, 178, 245, 0.2);
+  border-color: rgba(164, 206, 255, 0.35);
+  color: #ffffff;
+}
+
+.btn-primary:focus-visible,
+.btn-icon:focus-visible {
+  outline: 2px solid #ebc46e;
+  outline-offset: 2px;
+}
+
+/* Subtle bottom interaction hint */
+.hud-hint {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  color: rgba(204, 220, 242, 0.56);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 10;
+  transition: opacity 0.6s ease;
+}
+
+.hud-hint.is-hidden {
+  opacity: 0;
+}
+
+@media (max-width: 640px) {
+  .hud-header {
+    top: 16px;
+    left: 18px;
+  }
+
+  .hud-controls {
+    bottom: 24px;
+    gap: 4px;
+    padding: 4px;
+    max-width: calc(100vw - 16px);
+    flex-wrap: nowrap;
+  }
+
+  .btn-primary,
+  .btn-icon {
+    padding: 8px 10px;
+    font-size: 0.72rem;
+    gap: 4px;
+  }
+
+  .btn-primary svg,
+  .btn-icon svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+
+  .hud-hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary,
+  .btn-icon,
+  .hud-hint {
+    transition: none;
+  }
+}
