@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Interactive 3D Snow Globe — Helium &amp; Neon Editions</title>
+    <meta
+      name="description"
+      content="Explore two procedural Three.js WebGL interactive 3D Christmas Snow Globes: Helium and Neon editions."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23102b5e'/%3E%3Cpath d='M32 10v44M10 32h44M16 16l32 32M48 16L16 48' stroke='%23e8c068' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f6f4ef;
+        --surface: #ffffff;
+        --surface-muted: #efece4;
+        --ink: #16181d;
+        --ink-soft: #59606e;
+        --line: rgba(22, 24, 29, 0.12);
+        --line-strong: rgba(22, 24, 29, 0.24);
+        --accent-helium: #184487;
+        --accent-neon: #8c2f24;
+        --gold: #a97e2f;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .page {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: clamp(28px, 5vw, 64px) clamp(20px, 4vw, 48px) 56px;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 48px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--line);
+        font-size: 13px;
+        color: var(--ink-soft);
+      }
+
+      .topbar-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--ink);
+        font-size: 12px;
+      }
+
+      .topbar-links {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .topbar-links a:hover,
+      .topbar-links button:hover {
+        color: var(--ink);
+      }
+
+      .compare-toggle {
+        background: transparent;
+        border: 1px solid var(--line-strong);
+        border-radius: 999px;
+        padding: 7px 14px;
+        font: inherit;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--ink);
+        cursor: pointer;
+        transition: background 160ms ease, border-color 160ms ease;
+      }
+
+      .compare-toggle:hover {
+        background: var(--surface);
+        border-color: var(--ink);
+      }
+
+      .compare-toggle[aria-pressed='true'] {
+        background: var(--ink);
+        color: var(--bg);
+        border-color: var(--ink);
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+        gap: 32px;
+        align-items: end;
+      }
+
+      .kicker {
+        margin: 0 0 14px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--gold);
+      }
+
+      h1 {
+        margin: 0;
+        font-family: 'Instrument Serif', Georgia, serif;
+        font-weight: 400;
+        font-size: clamp(44px, 6.2vw, 78px);
+        line-height: 0.98;
+        letter-spacing: -0.02em;
+      }
+
+      .hero-copy {
+        margin: 0;
+        font-size: 15.5px;
+        line-height: 1.65;
+        color: var(--ink-soft);
+        max-width: 42ch;
+      }
+
+      .editions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+      }
+
+      .edition-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 28px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: clamp(24px, 3vw, 34px);
+        transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+      }
+
+      .edition-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--line-strong);
+        box-shadow: 0 18px 40px rgba(17, 24, 39, 0.06);
+      }
+
+      .edition-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .edition-index {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+      }
+
+      .edition-tag {
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: var(--surface-muted);
+      }
+
+      .edition-card--helium .edition-tag {
+        color: var(--accent-helium);
+      }
+
+      .edition-card--neon .edition-tag {
+        color: var(--accent-neon);
+      }
+
+      .edition-title {
+        margin: 18px 0 10px;
+        font-family: 'Instrument Serif', Georgia, serif;
+        font-weight: 400;
+        font-size: clamp(32px, 3.6vw, 44px);
+        line-height: 1.05;
+      }
+
+      .edition-desc {
+        margin: 0;
+        font-size: 14.5px;
+        line-height: 1.6;
+        color: var(--ink-soft);
+      }
+
+      .edition-meta {
+        margin: 22px 0 0;
+        padding: 16px 0 0;
+        border-top: 1px solid var(--line);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 18px;
+        list-style: none;
+        font-size: 12.5px;
+        color: var(--ink-soft);
+      }
+
+      .edition-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 14px 18px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #ffffff;
+        transition: opacity 160ms ease;
+      }
+
+      .edition-card--helium .edition-cta {
+        background: var(--accent-helium);
+      }
+
+      .edition-card--neon .edition-cta {
+        background: var(--accent-neon);
+      }
+
+      .edition-cta:hover {
+        opacity: 0.92;
+      }
+
+      .compare-stage {
+        display: none;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .compare-stage.is-open {
+        display: grid;
+      }
+
+      .compare-pane {
+        background: #0d1628;
+        border: 1px solid var(--line-strong);
+        border-radius: 16px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .compare-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+
+      .compare-bar a {
+        color: var(--ink-soft);
+        font-weight: 500;
+      }
+
+      .compare-bar a:hover {
+        color: var(--ink);
+      }
+
+      .compare-pane iframe {
+        width: 100%;
+        height: min(68vh, 620px);
+        border: 0;
+        display: block;
+      }
+
+      .footer {
+        padding-top: 20px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 12.5px;
+        color: var(--ink-soft);
+      }
+
+      .footer a {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      @media (max-width: 860px) {
+        .hero,
+        .editions,
+        .compare-stage {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header class="topbar">
+        <div class="topbar-brand">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07" />
+          </svg>
+          <span>Snow Globe Collection</span>
+        </div>
+        <div class="topbar-links">
+          <a href="./helium/">Helium</a>
+          <a href="./neon/">Neon</a>
+          <button id="btn-compare" class="compare-toggle" type="button" aria-pressed="false">
+            Compare Side by Side
+          </button>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div>
+          <p class="kicker">Three.js &middot; WebGL &middot; 100% Procedural Geometry</p>
+          <h1>Interactive 3D<br />Snow Globe</h1>
+        </div>
+        <p class="hero-copy">
+          Two independent, zero-asset procedural Three.js recreations of a winter cottage snow globe — complete with crystal glass refraction, turned mahogany base, sculpted interior diorama, real-time snowfall, and interactive shake physics.
+        </p>
+      </section>
+
+      <section id="editions-grid" class="editions" aria-label="Snow globe editions">
+        <article class="edition-card edition-card--helium">
+          <div>
+            <div class="edition-head">
+              <span class="edition-index">Edition 01</span>
+              <span class="edition-tag">Helium</span>
+            </div>
+            <h2 class="edition-title">Helium Snow Globe</h2>
+            <p class="edition-desc">
+              Built with Three.js and Vite using procedural geometry, custom glass shaders, wooden base craftsmanship, animated snowfall, and interactive orbit, snow, and shake controls.
+            </p>
+            <ul class="edition-meta">
+              <li>Path: /helium/</li>
+              <li>Orbit &middot; Shake &middot; Heavy Snow</li>
+              <li>Procedural WebGL</li>
+            </ul>
+          </div>
+          <a class="edition-cta" href="./helium/">
+            <span>Launch Helium Edition</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </article>
+
+        <article class="edition-card edition-card--neon">
+          <div>
+            <div class="edition-head">
+              <span class="edition-index">Edition 02</span>
+              <span class="edition-tag">Neon</span>
+            </div>
+            <h2 class="edition-title">Neon Snow Globe</h2>
+            <p class="edition-desc">
+              Heirloom-style procedural 3D diorama featuring a multi-tiered mahogany base with satin bow and golden snowflake, log cottage, twinkling pine tree, snowman, street lamp, and swirling flurry physics.
+            </p>
+            <ul class="edition-meta">
+              <li>Path: /neon/</li>
+              <li>Orbit &middot; Shake &middot; Turntable</li>
+              <li>Procedural WebGL</li>
+            </ul>
+          </div>
+          <a class="edition-cta" href="./neon/">
+            <span>Launch Neon Edition</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </article>
+      </section>
+
+      <section id="compare-stage" class="compare-stage" aria-label="Side-by-side comparison">
+        <div class="compare-pane">
+          <div class="compare-bar">
+            <span>Helium Edition</span>
+            <a href="./helium/">Open full screen &nearr;</a>
+          </div>
+          <iframe id="frame-helium" title="Helium 3D Snow Globe"></iframe>
+        </div>
+        <div class="compare-pane">
+          <div class="compare-bar">
+            <span>Neon Edition</span>
+            <a href="./neon/">Open full screen &nearr;</a>
+          </div>
+          <iframe id="frame-neon" title="Neon 3D Snow Globe"></iframe>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>Drag to orbit &middot; Scroll to zoom &middot; Double-click to reset view inside each globe.</span>
+        <a href="https://github.com/sohail78692/Snow-Globe" target="_blank" rel="noreferrer">View repository on GitHub</a>
+      </footer>
+    </main>
+
+    <script>
+      const btnCompare = document.getElementById('btn-compare');
+      const stage = document.getElementById('compare-stage');
+      const frameHelium = document.getElementById('frame-helium');
+      const frameNeon = document.getElementById('frame-neon');
+
+      btnCompare.addEventListener('click', () => {
+        const isOpen = stage.classList.toggle('is-open');
+        btnCompare.setAttribute('aria-pressed', String(isOpen));
+        btnCompare.textContent = isOpen ? 'Hide Comparison' : 'Compare Side by Side';
+
+        if (isOpen) {
+          if (!frameHelium.src) frameHelium.src = './helium/';
+          if (!frameNeon.src) frameNeon.src = './neon/';
+          stage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } else {
+          frameHelium.removeAttribute('src');
+          frameNeon.removeAttribute('src');
+        }
+      });
+    </script>
+  </body>
+</html>
