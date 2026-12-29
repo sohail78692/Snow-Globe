@@ -40,8 +40,9 @@ jobs:
       - name: Assemble GitHub Pages site
         run: |
           rm -rf _site
-          mkdir -p _site/helium _site/neon
+          mkdir -p _site/helium _site/neon _site/assets
           cp index.html _site/index.html
+          cp -r assets/. _site/assets/
           touch _site/.nojekyll
           cp -r helium/dist/. _site/helium/
           cp -r neon/dist/. _site/neon/

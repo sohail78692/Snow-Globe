@@ -3,48 +3,79 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Interactive 3D Snow Globe — Helium &amp; Neon Editions</title>
+    <title>Interactive 3D Snow Globe — Helium &amp; Neon (High Effort)</title>
     <meta
       name="description"
-      content="Explore two procedural Three.js WebGL interactive 3D Christmas Snow Globes: Helium and Neon editions."
+      content="Two procedural Three.js WebGL interactive 3D Christmas snow globes built at high effort — explore Helium and Neon live in the browser and compare every detail."
     />
+    <meta property="og:title" content="Interactive 3D Snow Globe — Helium &amp; Neon" />
+    <meta
+      property="og:description"
+      content="Compare two 100% procedural Three.js WebGL 3D snow globes crafted at high effort: Helium vs. Neon."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="./assets/neon-preview.jpg" />
+    <meta name="theme-color" content="#03050b" />
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23102b5e'/%3E%3Cpath d='M32 10v44M10 32h44M16 16l32 32M48 16L16 48' stroke='%23e8c068' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230c2559' stroke='%23e6ba63' stroke-width='2.5'/%3E%3Cpath d='M32 11v42M11 32h42M17 17l30 30M47 17L17 47' stroke='%23f2f5fb' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
       rel="stylesheet"
     />
     <style>
       :root {
-        --bg: #f6f4ef;
-        --surface: #ffffff;
-        --surface-muted: #efece4;
-        --ink: #16181d;
-        --ink-soft: #59606e;
-        --line: rgba(22, 24, 29, 0.12);
-        --line-strong: rgba(22, 24, 29, 0.24);
-        --accent-helium: #184487;
-        --accent-neon: #8c2f24;
-        --gold: #a97e2f;
+        --bg: #03050b;
+        --bg-elevated: #0a0f1c;
+        --bg-panel: #0e1526;
+        --ink: #f2f5fb;
+        --ink-muted: #9aa7c0;
+        --ink-dim: #6f7c96;
+        --line: rgba(215, 228, 255, 0.12);
+        --line-strong: rgba(215, 228, 255, 0.24);
+        --gold: #e6ba63;
+        --gold-soft: rgba(230, 186, 99, 0.14);
+        --ice: #7cb8f7;
+        --ice-soft: rgba(124, 184, 247, 0.14);
+        --crimson: #c23b34;
+        --radius-sm: 10px;
+        --radius-md: 16px;
+        --radius-lg: 24px;
+        --wrap: 1240px;
+        --gutter: clamp(20px, 4vw, 48px);
       }
 
-      * {
+      *,
+      *::before,
+      *::after {
         box-sizing: border-box;
       }
 
-      html,
+      html {
+        scroll-behavior: smooth;
+        background: var(--bg);
+        color: var(--ink);
+      }
+
       body {
         margin: 0;
         min-height: 100%;
         background: var(--bg);
         color: var(--ink);
-        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
         -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      img {
+        display: block;
+        max-width: 100%;
       }
 
       a {
@@ -52,405 +83,1262 @@
         text-decoration: none;
       }
 
-      .page {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: clamp(28px, 5vw, 64px) clamp(20px, 4vw, 48px) 56px;
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 48px;
+      button {
+        font: inherit;
+        color: inherit;
       }
 
-      .topbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        padding-bottom: 20px;
-        border-bottom: 1px solid var(--line);
-        font-size: 13px;
-        color: var(--ink-soft);
+      :focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 3px;
       }
 
-      .topbar-brand {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
+      .skip-link {
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        z-index: 100;
+        padding: 10px 16px;
+        border-radius: var(--radius-sm);
+        background: var(--gold);
+        color: #080b12;
         font-weight: 600;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        color: var(--ink);
-        font-size: 12px;
+        transform: translateY(-160%);
+        transition: transform 160ms ease;
       }
 
-      .topbar-links {
+      .skip-link:focus {
+        transform: translateY(0);
+      }
+
+      .wrap {
+        width: min(100%, calc(var(--wrap) + var(--gutter) * 2));
+        margin-inline: auto;
+        padding-inline: var(--gutter);
+      }
+
+      /* Navigation */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: rgba(3, 5, 11, 0.82);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .nav-bar {
         display: flex;
         align-items: center;
+        justify-content: space-between;
+        min-height: 70px;
         gap: 20px;
       }
 
-      .topbar-links a:hover,
-      .topbar-links button:hover {
-        color: var(--ink);
-      }
-
-      .compare-toggle {
-        background: transparent;
-        border: 1px solid var(--line-strong);
-        border-radius: 999px;
-        padding: 7px 14px;
-        font: inherit;
-        font-size: 12.5px;
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 11px;
+        font-family: 'Newsreader', Georgia, serif;
+        font-size: 21px;
         font-weight: 500;
-        color: var(--ink);
-        cursor: pointer;
-        transition: background 160ms ease, border-color 160ms ease;
+        letter-spacing: -0.01em;
       }
 
-      .compare-toggle:hover {
-        background: var(--surface);
-        border-color: var(--ink);
-      }
-
-      .compare-toggle[aria-pressed='true'] {
-        background: var(--ink);
-        color: var(--bg);
-        border-color: var(--ink);
-      }
-
-      .hero {
-        display: grid;
-        grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
-        gap: 32px;
-        align-items: end;
-      }
-
-      .kicker {
-        margin: 0 0 14px;
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
+      .brand-mark {
+        width: 24px;
+        height: 24px;
         color: var(--gold);
+        flex-shrink: 0;
       }
 
-      h1 {
-        margin: 0;
-        font-family: 'Instrument Serif', Georgia, serif;
-        font-weight: 400;
-        font-size: clamp(44px, 6.2vw, 78px);
-        line-height: 0.98;
-        letter-spacing: -0.02em;
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        font-size: 14px;
+        color: var(--ink-muted);
+      }
+
+      .nav-links a {
+        padding: 10px 2px;
+        transition: color 160ms ease;
+      }
+
+      .nav-links a:hover {
+        color: var(--ink);
+      }
+
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 20px;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: -0.005em;
+        cursor: pointer;
+        transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 120ms ease;
+        white-space: nowrap;
+      }
+
+      .btn:active {
+        transform: translateY(1px);
+      }
+
+      .btn-primary {
+        background: var(--gold);
+        color: #090c14;
+      }
+
+      .btn-primary:hover {
+        background: #efc97a;
+      }
+
+      .btn-secondary {
+        background: rgba(242, 245, 251, 0.05);
+        border-color: var(--line-strong);
+        color: var(--ink);
+      }
+
+      .btn-secondary:hover {
+        background: rgba(242, 245, 251, 0.11);
+        border-color: rgba(242, 245, 251, 0.42);
+      }
+
+      .btn-compact {
+        min-height: 38px;
+        padding: 0 15px;
+        font-size: 13px;
+      }
+
+      /* Hero */
+      .hero {
+        position: relative;
+        min-height: calc(100svh - 70px);
+        display: flex;
+        align-items: center;
+        padding-block: clamp(32px, 5vh, 64px);
+        overflow: hidden;
+      }
+
+      .hero::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(620px 520px at 74% 48%, rgba(42, 118, 217, 0.16), transparent 72%),
+          radial-gradient(360px 320px at 72% 68%, rgba(230, 186, 99, 0.08), transparent 70%);
+        pointer-events: none;
+      }
+
+      .hero-grid {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+        align-items: center;
+        gap: clamp(32px, 5vw, 72px);
       }
 
       .hero-copy {
-        margin: 0;
-        font-size: 15.5px;
-        line-height: 1.65;
-        color: var(--ink-soft);
-        max-width: 42ch;
+        max-width: 560px;
       }
 
-      .editions {
+      .effort-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(230, 186, 99, 0.32);
+        background: rgba(230, 186, 99, 0.08);
+        color: var(--gold);
+        font-size: 13px;
+        font-weight: 500;
+        margin-bottom: 24px;
+      }
+
+      .effort-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--gold);
+      }
+
+      h1 {
+        margin: 0 0 22px;
+        font-family: 'Newsreader', Georgia, serif;
+        font-weight: 400;
+        font-size: clamp(46px, 5.6vw, 78px);
+        line-height: 1.02;
+        letter-spacing: -0.025em;
+        color: var(--ink);
+      }
+
+      .hero-lead {
+        margin: 0 0 28px;
+        font-size: clamp(16px, 1.25vw, 18px);
+        line-height: 1.68;
+        color: var(--ink-muted);
+        max-width: 52ch;
+      }
+
+      .hero-lead strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      .hero-cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 36px;
+      }
+
+      .hero-facts {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+        padding-top: 24px;
+        border-top: 1px solid var(--line);
+      }
+
+      .fact-value {
+        display: block;
+        font-family: 'Newsreader', Georgia, serif;
+        font-size: 28px;
+        line-height: 1.1;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .fact-label {
+        display: block;
+        margin-top: 4px;
+        font-size: 13px;
+        color: var(--ink-dim);
+      }
+
+      /* Hero visual showcase */
+      .hero-showcase {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+      }
+
+      .globe-frame {
+        position: relative;
+        width: min(100%, 580px);
+        aspect-ratio: 6 / 5;
+        overflow: hidden;
+        background: transparent;
+      }
+
+      .globe-plate {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0;
+        mix-blend-mode: lighten;
+        -webkit-mask-image: radial-gradient(ellipse 68% 72% at 50% 50%, #000 62%, transparent 98%);
+        mask-image: radial-gradient(ellipse 68% 72% at 50% 50%, #000 62%, transparent 98%);
+        transition: opacity 380ms ease;
+      }
+
+      .globe-plate.is-active {
+        opacity: 1;
+      }
+
+      .hero-switcher {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px;
+        border-radius: 999px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--line);
+        gap: 4px;
+      }
+
+      .switch-btn {
+        min-height: 40px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--ink-muted);
+        font-size: 13.5px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 180ms ease, color 180ms ease;
+      }
+
+      .switch-btn:hover {
+        color: var(--ink);
+      }
+
+      .switch-btn[aria-pressed='true'] {
+        background: rgba(242, 245, 251, 0.12);
+        color: var(--ink);
+      }
+
+      .switch-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        padding: 0 14px;
+        font-size: 13.5px;
+        color: var(--gold);
+        font-weight: 500;
+      }
+
+      .switch-link:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+
+      /* Shared section structure */
+      .section {
+        padding-block: clamp(64px, 8.5vh, 108px);
+        border-top: 1px solid var(--line);
+        scroll-margin-top: 72px;
+      }
+
+      .section-head {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+        gap: 28px;
+        align-items: end;
+        margin-bottom: clamp(32px, 4.5vh, 48px);
+      }
+
+      h2 {
+        margin: 0;
+        font-family: 'Newsreader', Georgia, serif;
+        font-weight: 400;
+        font-size: clamp(34px, 4vw, 54px);
+        line-height: 1.06;
+        letter-spacing: -0.02em;
+      }
+
+      .section-lead {
+        margin: 0;
+        color: var(--ink-muted);
+        font-size: 16px;
+        line-height: 1.65;
+        max-width: 50ch;
+      }
+
+      /* Section 2: Interactive Live 3D Stage */
+      .stage-shell {
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        background: #020308;
+        overflow: hidden;
+      }
+
+      .stage-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 14px 18px;
+        background: var(--bg-elevated);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .mode-tabs {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .mode-tab {
+        min-height: 40px;
+        padding: 0 16px;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--ink-muted);
+        font-size: 13.5px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+      }
+
+      .mode-tab:hover {
+        color: var(--ink);
+        background: rgba(242, 245, 251, 0.05);
+      }
+
+      .mode-tab[aria-selected='true'] {
+        background: rgba(242, 245, 251, 0.11);
+        border-color: var(--line-strong);
+        color: var(--ink);
+      }
+
+      .stage-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 13px;
+        color: var(--ink-dim);
+      }
+
+      .stage-viewport {
+        position: relative;
+        height: clamp(500px, 72vh, 760px);
+        background: #020308;
+      }
+
+      .stage-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        height: 100%;
+      }
+
+      .stage-grid.is-split {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .stage-pane {
+        position: relative;
+        height: 100%;
+        min-width: 0;
+        background: #020308;
+      }
+
+      .stage-grid.is-split .stage-pane + .stage-pane {
+        border-left: 1px solid var(--line);
+      }
+
+      .stage-pane.is-hidden {
+        display: none;
+      }
+
+      .stage-pane iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        display: block;
+      }
+
+      .stage-badge {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        z-index: 4;
+        padding: 5px 11px;
+        border-radius: 999px;
+        background: rgba(3, 5, 11, 0.72);
+        border: 1px solid var(--line);
+        color: var(--ink-muted);
+        font-size: 12px;
+        font-weight: 500;
+        pointer-events: none;
+      }
+
+      .stage-poster {
+        position: absolute;
+        inset: 0;
+        z-index: 6;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        background: rgba(2, 3, 8, 0.78);
+        backdrop-filter: blur(6px);
+        text-align: center;
+        padding: 24px;
+      }
+
+      .stage-poster.is-hidden {
+        display: none;
+      }
+
+      .stage-poster p {
+        margin: 0;
+        max-width: 44ch;
+        color: var(--ink-muted);
+        font-size: 15px;
+      }
+
+      /* Section 3: Interactive Curtain Comparison */
+      .compare-wrap {
+        position: relative;
+        width: min(100%, 820px);
+        margin-inline: auto;
+        aspect-ratio: 6 / 5;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--line);
+        overflow: hidden;
+        background: #020308;
+        user-select: none;
+        touch-action: pan-y;
+      }
+
+      .compare-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        pointer-events: none;
+      }
+
+      .compare-img--helium {
+        transform: scale(1.19) translateY(0.8%);
+        transform-origin: 50% 51%;
+      }
+
+      .compare-overlay {
+        position: absolute;
+        inset: 0;
+        clip-path: inset(0 50% 0 0);
+        pointer-events: none;
+      }
+
+      .compare-divider {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        width: 2px;
+        background: var(--gold);
+        transform: translateX(-50%);
+        pointer-events: none;
+      }
+
+      .compare-handle {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: #0a0f1c;
+        border: 2px solid var(--gold);
+        transform: translate(-50%, -50%);
+        display: grid;
+        place-items: center;
+        color: var(--gold);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      }
+
+      .compare-label {
+        position: absolute;
+        bottom: 18px;
+        padding: 7px 14px;
+        border-radius: 999px;
+        background: rgba(3, 5, 11, 0.78);
+        border: 1px solid var(--line);
+        font-size: 13px;
+        font-weight: 500;
+        pointer-events: none;
+      }
+
+      .compare-label--left {
+        left: 18px;
+        color: var(--ice);
+      }
+
+      .compare-label--right {
+        right: 18px;
+        color: var(--gold);
+      }
+
+      .compare-range {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: ew-resize;
+        z-index: 5;
+      }
+
+      /* Section 4: High-Effort Craft & Technical Matrix */
+      .story-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+        gap: clamp(32px, 5vw, 72px);
+        align-items: start;
+      }
+
+      .story-prose p {
+        margin: 0 0 18px;
+        color: var(--ink-muted);
+        font-size: 16px;
+        line-height: 1.72;
+      }
+
+      .story-prose strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      .spec-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14.5px;
+      }
+
+      .spec-table th,
+      .spec-table td {
+        text-align: left;
+        vertical-align: top;
+        padding: 16px 14px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .spec-table thead th {
+        padding-top: 0;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink);
+        border-bottom: 1px solid var(--line-strong);
+      }
+
+      .spec-table tbody th {
+        width: 24%;
+        font-weight: 500;
+        color: var(--ink-dim);
+      }
+
+      .spec-table td {
+        width: 38%;
+        color: var(--ink-muted);
+      }
+
+      .spec-table thead th.col-helium {
+        color: var(--ice);
+      }
+
+      .spec-table thead th.col-neon {
+        color: var(--gold);
+      }
+
+      /* Section 5: Direct Full-Screen Launchers */
+      .launch-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 24px;
       }
 
-      .edition-card {
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 28px;
-        background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 18px;
-        padding: clamp(24px, 3vw, 34px);
-        transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
-      }
-
-      .edition-card:hover {
-        transform: translateY(-3px);
-        border-color: var(--line-strong);
-        box-shadow: 0 18px 40px rgba(17, 24, 39, 0.06);
-      }
-
-      .edition-head {
-        display: flex;
+      .launch-item {
+        display: grid;
+        grid-template-columns: 168px minmax(0, 1fr);
+        gap: 24px;
         align-items: center;
-        justify-content: space-between;
-        gap: 12px;
+        padding: 24px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--line);
+        background: var(--bg-elevated);
+        transition: border-color 180ms ease, transform 180ms ease;
       }
 
-      .edition-index {
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: var(--ink-soft);
+      .launch-item:hover {
+        border-color: var(--line-strong);
+        transform: translateY(-2px);
       }
 
-      .edition-tag {
-        font-size: 11.5px;
-        font-weight: 600;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        padding: 5px 10px;
-        border-radius: 999px;
-        background: var(--surface-muted);
+      .launch-thumb {
+        width: 168px;
+        aspect-ratio: 6 / 5;
+        border-radius: var(--radius-sm);
+        object-fit: cover;
+        background: #020308;
       }
 
-      .edition-card--helium .edition-tag {
-        color: var(--accent-helium);
-      }
-
-      .edition-card--neon .edition-tag {
-        color: var(--accent-neon);
-      }
-
-      .edition-title {
-        margin: 18px 0 10px;
-        font-family: 'Instrument Serif', Georgia, serif;
+      .launch-title {
+        margin: 0 0 8px;
+        font-family: 'Newsreader', Georgia, serif;
+        font-size: 28px;
         font-weight: 400;
-        font-size: clamp(32px, 3.6vw, 44px);
-        line-height: 1.05;
+        line-height: 1.1;
       }
 
-      .edition-desc {
-        margin: 0;
+      .launch-desc {
+        margin: 0 0 18px;
         font-size: 14.5px;
-        line-height: 1.6;
-        color: var(--ink-soft);
+        color: var(--ink-muted);
+        line-height: 1.55;
       }
 
-      .edition-meta {
-        margin: 22px 0 0;
-        padding: 16px 0 0;
+      /* Footer */
+      .site-footer {
         border-top: 1px solid var(--line);
+        padding-block: 32px;
+      }
+
+      .footer-inner {
         display: flex;
         flex-wrap: wrap;
-        gap: 8px 18px;
-        list-style: none;
-        font-size: 12.5px;
-        color: var(--ink-soft);
-      }
-
-      .edition-cta {
-        display: inline-flex;
         align-items: center;
         justify-content: space-between;
-        width: 100%;
-        padding: 14px 18px;
-        border-radius: 12px;
-        font-size: 14px;
-        font-weight: 600;
-        color: #ffffff;
-        transition: opacity 160ms ease;
+        gap: 16px;
+        font-size: 13.5px;
+        color: var(--ink-dim);
       }
 
-      .edition-card--helium .edition-cta {
-        background: var(--accent-helium);
-      }
-
-      .edition-card--neon .edition-cta {
-        background: var(--accent-neon);
-      }
-
-      .edition-cta:hover {
-        opacity: 0.92;
-      }
-
-      .compare-stage {
-        display: none;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 18px;
-      }
-
-      .compare-stage.is-open {
-        display: grid;
-      }
-
-      .compare-pane {
-        background: #0d1628;
-        border: 1px solid var(--line-strong);
-        border-radius: 16px;
-        overflow: hidden;
+      .footer-links {
         display: flex;
-        flex-direction: column;
+        flex-wrap: wrap;
+        gap: 20px;
       }
 
-      .compare-bar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 10px 14px;
-        background: var(--surface);
-        border-bottom: 1px solid var(--line);
-        font-size: 12.5px;
-        font-weight: 600;
-      }
-
-      .compare-bar a {
-        color: var(--ink-soft);
-        font-weight: 500;
-      }
-
-      .compare-bar a:hover {
+      .footer-links a:hover {
         color: var(--ink);
       }
 
-      .compare-pane iframe {
-        width: 100%;
-        height: min(68vh, 620px);
-        border: 0;
-        display: block;
+      /* Subtle single hero entrance */
+      @keyframes heroReveal {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
       }
 
-      .footer {
-        padding-top: 20px;
-        border-top: 1px solid var(--line);
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        font-size: 12.5px;
-        color: var(--ink-soft);
+      .hero-grid {
+        animation: heroReveal 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
       }
 
-      .footer a {
-        text-decoration: underline;
-        text-underline-offset: 3px;
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .hero-grid {
+          animation: none;
+        }
+        .globe-plate,
+        .btn,
+        .launch-item {
+          transition: none;
+        }
       }
 
-      @media (max-width: 860px) {
-        .hero,
-        .editions,
-        .compare-stage {
+      @media (max-width: 1024px) {
+        .hero-grid,
+        .section-head,
+        .story-grid,
+        .launch-grid {
           grid-template-columns: 1fr;
+        }
+
+        .hero {
+          min-height: auto;
+          padding-block: 44px 56px;
+        }
+
+        .stage-grid.is-split {
+          grid-template-columns: 1fr;
+        }
+
+        .stage-grid.is-split .stage-pane + .stage-pane {
+          border-left: 0;
+          border-top: 1px solid var(--line);
+        }
+
+        .stage-grid.is-split .stage-pane {
+          height: 440px;
+        }
+
+        .stage-viewport:has(.stage-grid.is-split) {
+          height: auto;
+        }
+      }
+
+      @media (max-width: 680px) {
+        .nav-links {
+          display: none;
+        }
+
+        .hero-facts {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 12px;
+        }
+
+        .fact-value {
+          font-size: 22px;
+        }
+
+        .fact-label {
+          font-size: 11.5px;
+        }
+
+        .launch-item {
+          grid-template-columns: 1fr;
+        }
+
+        .launch-thumb {
+          width: 100%;
+        }
+
+        .stage-actions {
+          width: 100%;
+          justify-content: space-between;
+        }
+
+        .spec-table th,
+        .spec-table td {
+          padding: 12px 8px;
+          font-size: 13.5px;
         }
       }
     </style>
   </head>
   <body>
-    <main class="page">
-      <header class="topbar">
-        <div class="topbar-brand">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07" />
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap nav-bar">
+        <a class="brand" href="#top">
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5" opacity="0.45" />
+            <path d="M12 5v14M5 12h14M7.2 7.2l9.6 9.6M16.8 7.2l-9.6 9.6" />
           </svg>
-          <span>Snow Globe Collection</span>
-        </div>
-        <div class="topbar-links">
-          <a href="./helium/">Helium</a>
-          <a href="./neon/">Neon</a>
-          <button id="btn-compare" class="compare-toggle" type="button" aria-pressed="false">
-            Compare Side by Side
-          </button>
-        </div>
-      </header>
+          <span>Snow Globe</span>
+        </a>
 
-      <section class="hero">
-        <div>
-          <p class="kicker">Three.js &middot; WebGL &middot; 100% Procedural Geometry</p>
-          <h1>Interactive 3D<br />Snow Globe</h1>
-        </div>
-        <p class="hero-copy">
-          Two independent, zero-asset procedural Three.js recreations of a winter cottage snow globe — complete with crystal glass refraction, turned mahogany base, sculpted interior diorama, real-time snowfall, and interactive shake physics.
-        </p>
-      </section>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="#live-stage">Live 3D</a>
+          <a href="#visual-compare">Visual Compare</a>
+          <a href="#craft">High-Effort Notes</a>
+        </nav>
 
-      <section id="editions-grid" class="editions" aria-label="Snow globe editions">
-        <article class="edition-card edition-card--helium">
-          <div>
-            <div class="edition-head">
-              <span class="edition-index">Edition 01</span>
-              <span class="edition-tag">Helium</span>
+        <div class="nav-actions">
+          <a class="btn btn-secondary btn-compact" href="./helium/">Helium</a>
+          <a class="btn btn-primary btn-compact" href="./neon/">Neon</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- Section 1: Hero -->
+      <section id="top" class="hero">
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <div class="effort-pill">
+              <span class="effort-dot" aria-hidden="true"></span>
+              <span>Crafted at High Effort &mdash; Helium &amp; Neon</span>
             </div>
-            <h2 class="edition-title">Helium Snow Globe</h2>
-            <p class="edition-desc">
-              Built with Three.js and Vite using procedural geometry, custom glass shaders, wooden base craftsmanship, animated snowfall, and interactive orbit, snow, and shake controls.
-            </p>
-            <ul class="edition-meta">
-              <li>Path: /helium/</li>
-              <li>Orbit &middot; Shake &middot; Heavy Snow</li>
-              <li>Procedural WebGL</li>
-            </ul>
-          </div>
-          <a class="edition-cta" href="./helium/">
-            <span>Launch Helium Edition</span>
-            <span aria-hidden="true">&rarr;</span>
-          </a>
-        </article>
 
-        <article class="edition-card edition-card--neon">
-          <div>
-            <div class="edition-head">
-              <span class="edition-index">Edition 02</span>
-              <span class="edition-tag">Neon</span>
+            <h1>Two Procedural 3D Snow Globes</h1>
+
+            <p class="hero-lead">
+              I built both interactive winter globes at <strong>high effort</strong> from the exact same Three.js specification &mdash; zero Blender, zero downloaded 3D models, and zero external image textures. Every log plank, pine bough, brass stud, satin bow fold, and crystal refraction rim is sculpted directly in WebGL code.
+            </p>
+
+            <div class="hero-cta-row">
+              <a class="btn btn-primary" href="#live-stage" id="hero-launch-btn">Explore Live 3D</a>
+              <a class="btn btn-secondary" href="#visual-compare">Sweep Comparison</a>
             </div>
-            <h2 class="edition-title">Neon Snow Globe</h2>
-            <p class="edition-desc">
-              Heirloom-style procedural 3D diorama featuring a multi-tiered mahogany base with satin bow and golden snowflake, log cottage, twinkling pine tree, snowman, street lamp, and swirling flurry physics.
+
+            <div class="hero-facts">
+              <div>
+                <span class="fact-value">High</span>
+                <span class="fact-label">Reasoning effort on both builds</span>
+              </div>
+              <div>
+                <span class="fact-value">100%</span>
+                <span class="fact-label">Procedural Three.js &amp; GLSL</span>
+              </div>
+              <div>
+                <span class="fact-value">0</span>
+                <span class="fact-label">External 3D models or images</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-showcase">
+            <div class="globe-frame">
+              <img
+                id="plate-neon"
+                class="globe-plate is-active"
+                src="./assets/neon-preview.jpg"
+                width="1200"
+                height="1000"
+                alt="Neon High-Effort 3D procedural snow globe with warm glowing cottage windows, street lamp, snowman, Christmas tree, and mahogany base with gold snowflake"
+              />
+              <img
+                id="plate-helium"
+                class="globe-plate"
+                src="./assets/helium-preview.jpg"
+                width="1200"
+                height="1000"
+                alt="Helium High-Effort 3D procedural snow globe with deep sapphire sky, 3D prism snowflakes, cottage, snowman, street lamp, and mahogany base"
+              />
+            </div>
+
+            <div class="hero-switcher" role="group" aria-label="Switch hero preview edition">
+              <button class="switch-btn" type="button" data-hero-edition="neon" aria-pressed="true">
+                Neon (High)
+              </button>
+              <button class="switch-btn" type="button" data-hero-edition="helium" aria-pressed="false">
+                Helium (High)
+              </button>
+              <a id="hero-direct-link" class="switch-link" href="./neon/">Open full screen</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Interactive Live 3D Stage -->
+      <section id="live-stage" class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Inspect Both Globes Live</h2>
+            <p class="section-lead">
+              Drag to orbit 360 degrees, scroll to zoom in on the cabin and base trim, press Space to shake the snowfall, or switch to Split View to spin both high-effort builds side by side.
             </p>
-            <ul class="edition-meta">
-              <li>Path: /neon/</li>
-              <li>Orbit &middot; Shake &middot; Turntable</li>
-              <li>Procedural WebGL</li>
-            </ul>
           </div>
-          <a class="edition-cta" href="./neon/">
-            <span>Launch Neon Edition</span>
-            <span aria-hidden="true">&rarr;</span>
-          </a>
-        </article>
+
+          <div class="stage-shell">
+            <div class="stage-toolbar">
+              <div class="mode-tabs" role="tablist" aria-label="Live 3D viewport mode">
+                <button class="mode-tab" type="button" role="tab" data-stage-mode="neon" aria-selected="true">
+                  Neon (High)
+                </button>
+                <button class="mode-tab" type="button" role="tab" data-stage-mode="helium" aria-selected="false">
+                  Helium (High)
+                </button>
+                <button class="mode-tab" type="button" role="tab" data-stage-mode="split" aria-selected="false">
+                  Split Live 3D
+                </button>
+              </div>
+
+              <div class="stage-actions">
+                <span id="stage-hint">Left-drag orbit &middot; Scroll zoom &middot; Double-click reset</span>
+                <a id="stage-fullscreen" class="btn btn-secondary btn-compact" href="./neon/">Open Full Screen</a>
+              </div>
+            </div>
+
+            <div class="stage-viewport">
+              <div id="stage-poster" class="stage-poster">
+                <p>Click to start the live WebGL snow globe inside this stage, or choose Split Live 3D above.</p>
+                <button id="btn-activate-stage" class="btn btn-primary" type="button">Start Interactive 3D</button>
+              </div>
+
+              <div id="stage-grid" class="stage-grid">
+                <div id="pane-helium" class="stage-pane is-hidden">
+                  <span class="stage-badge">Helium (High Effort)</span>
+                  <iframe id="iframe-helium" title="Helium High-Effort Interactive 3D Snow Globe"></iframe>
+                </div>
+                <div id="pane-neon" class="stage-pane">
+                  <span class="stage-badge">Neon (High Effort)</span>
+                  <iframe id="iframe-neon" title="Neon High-Effort Interactive 3D Snow Globe"></iframe>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
-      <section id="compare-stage" class="compare-stage" aria-label="Side-by-side comparison">
-        <div class="compare-pane">
-          <div class="compare-bar">
-            <span>Helium Edition</span>
-            <a href="./helium/">Open full screen &nearr;</a>
+      <!-- Section 3: Interactive Curtain Comparison -->
+      <section id="visual-compare" class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Sweep Across Every Detail</h2>
+            <p class="section-lead">
+              Drag the brass handle left and right to compare the exact lighting, glass rim thickness, cottage timber, snowfall density, and ribbon sculpting between Helium and Neon.
+            </p>
           </div>
-          <iframe id="frame-helium" title="Helium 3D Snow Globe"></iframe>
-        </div>
-        <div class="compare-pane">
-          <div class="compare-bar">
-            <span>Neon Edition</span>
-            <a href="./neon/">Open full screen &nearr;</a>
+
+          <div class="compare-wrap" id="compare-wrap">
+            <img
+              class="compare-img"
+              src="./assets/neon-preview.jpg"
+              width="1200"
+              height="1000"
+              alt="Neon High-Effort 3D Snow Globe"
+              loading="lazy"
+            />
+            <div class="compare-overlay" id="compare-overlay">
+              <img
+                class="compare-img compare-img--helium"
+                src="./assets/helium-preview.jpg"
+                width="1200"
+                height="1000"
+                alt="Helium High-Effort 3D Snow Globe"
+                loading="lazy"
+              />
+            </div>
+
+            <div class="compare-divider" id="compare-divider" aria-hidden="true">
+              <div class="compare-handle">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 3 12 9 6" />
+                  <polyline points="15 6 21 12 15 18" />
+                </svg>
+              </div>
+            </div>
+
+            <span class="compare-label compare-label--left">Helium (High)</span>
+            <span class="compare-label compare-label--right">Neon (High)</span>
+
+            <input
+              id="compare-range"
+              class="compare-range"
+              type="range"
+              min="0"
+              max="100"
+              value="50"
+              aria-label="Slide to compare Helium and Neon 3D snow globes"
+            />
           </div>
-          <iframe id="frame-neon" title="Neon 3D Snow Globe"></iframe>
         </div>
       </section>
 
-      <footer class="footer">
-        <span>Drag to orbit &middot; Scroll to zoom &middot; Double-click to reset view inside each globe.</span>
-        <a href="https://github.com/sohail78692/Snow-Globe" target="_blank" rel="noreferrer">View repository on GitHub</a>
-      </footer>
+      <!-- Section 4: Craft & Engineering Breakdown -->
+      <section id="craft" class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Built at High Effort</h2>
+            <p class="section-lead">
+              Both projects started with the same target: reconstruct a multi-layered heirloom Christmas snow globe purely through Three.js code, procedural textures, and real-time browser physics.
+            </p>
+          </div>
+
+          <div class="story-grid">
+            <div class="story-prose">
+              <p>
+                Running both <strong>Helium</strong> and <strong>Neon</strong> at <strong>high reasoning effort</strong> let each build push past placeholder primitives into real sculptural geometry &mdash; turned lathe mahogany pedestals, multi-tier drooping snow-covered pine boughs, glowing arched cottage windows, knitted snowman scarves, wrought-iron street lamps, and custom GLSL Fresnel glass shaders.
+              </p>
+              <p>
+                Rather than choosing one winner, this site puts both high-effort implementations side by side so you can compare how each handles light, atmosphere, glass thickness, and snowfall motion directly in WebGL.
+              </p>
+            </div>
+
+            <table class="spec-table" aria-label="Technical comparison between Helium and Neon builds">
+              <thead>
+                <tr>
+                  <th scope="col">Dimension</th>
+                  <th scope="col" class="col-helium">Helium (High Effort)</th>
+                  <th scope="col" class="col-neon">Neon (High Effort)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Stack</th>
+                  <td>Three.js 0.188 &amp; Vite 8, native WebGL pipeline</td>
+                  <td>Three.js 0.183 &amp; Vite 6, EffectComposer pipeline</td>
+                </tr>
+                <tr>
+                  <th scope="row">Tone &amp; Glow</th>
+                  <td>Direct ACES Filmic tone mapping for sharp contrast</td>
+                  <td>ACES Filmic + selective UnrealBloomPass (threshold 1.12)</td>
+                </tr>
+                <tr>
+                  <th scope="row">Glass &amp; Sky</th>
+                  <td>Sapphire twilight dome with 120 distant upper stars and clearcoat Fresnel shell</td>
+                  <td>Velvety cobalt-to-ice dome with double-wall Fresnel rim and studio highlights</td>
+                </tr>
+                <tr>
+                  <th scope="row">Snowfall</th>
+                  <td>800 bokeh particles + 20 3D prism-mesh tumbling snowflakes</td>
+                  <td>620 pearlescent snow beads + 22 tumbling snowflakes linked to chimney smoke swirl</td>
+                </tr>
+                <tr>
+                  <th scope="row">Controls</th>
+                  <td>Shake (Space), Heavy Snow toggle, Auto-Orbit, Reset (R)</td>
+                  <td>Spring-damped Shake (Space), Turntable toggle, Double-click Reset</td>
+                </tr>
+                <tr>
+                  <th scope="row">Assets</th>
+                  <td>100% procedural geometry, canvas textures &amp; shaders</td>
+                  <td>100% procedural geometry, canvas textures &amp; shaders</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 5: Direct Full-Screen Editions -->
+      <section class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Launch Full Screen</h2>
+            <p class="section-lead">
+              Open either snow globe in its dedicated full-viewport canvas for uninterrupted 60 fps inspection.
+            </p>
+          </div>
+
+          <div class="launch-grid">
+            <article class="launch-item">
+              <img
+                class="launch-thumb"
+                src="./assets/helium-preview.jpg"
+                width="1200"
+                height="1000"
+                alt="Helium High-Effort Snow Globe preview"
+                loading="lazy"
+              />
+              <div>
+                <h3 class="launch-title">Helium Edition</h3>
+                <p class="launch-desc">
+                  Crisp native WebGL rendering, starry sapphire inner dome, 3D prism snowflakes, and toggleable heavy snowfall.
+                </p>
+                <a class="btn btn-secondary btn-compact" href="./helium/">Open Helium Globe</a>
+              </div>
+            </article>
+
+            <article class="launch-item">
+              <img
+                class="launch-thumb"
+                src="./assets/neon-preview.jpg"
+                width="1200"
+                height="1000"
+                alt="Neon High-Effort Snow Globe preview"
+                loading="lazy"
+              />
+              <div>
+                <h3 class="launch-title">Neon Edition</h3>
+                <p class="launch-desc">
+                  Selective warm lantern bloom, sculpted gold-trimmed crimson bow, log cottage chimney smoke, and spring-damped shake physics.
+                </p>
+                <a class="btn btn-primary btn-compact" href="./neon/">Open Neon Globe</a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
     </main>
 
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <span>Interactive 3D Snow Globe &mdash; Helium &amp; Neon High-Effort Editions</span>
+        <div class="footer-links">
+          <a href="./helium/">Helium</a>
+          <a href="./neon/">Neon</a>
+          <a href="https://github.com/sohail78692/Snow-Globe" target="_blank" rel="noreferrer">GitHub Repository</a>
+        </div>
+      </div>
+    </footer>
+
     <script>
-      const btnCompare = document.getElementById('btn-compare');
-      const stage = document.getElementById('compare-stage');
-      const frameHelium = document.getElementById('frame-helium');
-      const frameNeon = document.getElementById('frame-neon');
+      // Hero edition plate switcher
+      const heroButtons = document.querySelectorAll('[data-hero-edition]');
+      const plateNeon = document.getElementById('plate-neon');
+      const plateHelium = document.getElementById('plate-helium');
+      const heroDirectLink = document.getElementById('hero-direct-link');
 
-      btnCompare.addEventListener('click', () => {
-        const isOpen = stage.classList.toggle('is-open');
-        btnCompare.setAttribute('aria-pressed', String(isOpen));
-        btnCompare.textContent = isOpen ? 'Hide Comparison' : 'Compare Side by Side';
-
-        if (isOpen) {
-          if (!frameHelium.src) frameHelium.src = './helium/';
-          if (!frameNeon.src) frameNeon.src = './neon/';
-          stage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        } else {
-          frameHelium.removeAttribute('src');
-          frameNeon.removeAttribute('src');
-        }
+      heroButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const edition = btn.dataset.heroEdition;
+          heroButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          plateNeon.classList.toggle('is-active', edition === 'neon');
+          plateHelium.classList.toggle('is-active', edition === 'helium');
+          heroDirectLink.href = edition === 'helium' ? './helium/' : './neon/';
+        });
       });
+
+      // Interactive Live 3D Stage
+      const stageTabs = document.querySelectorAll('[data-stage-mode]');
+      const stageGrid = document.getElementById('stage-grid');
+      const paneHelium = document.getElementById('pane-helium');
+      const paneNeon = document.getElementById('pane-neon');
+      const iframeHelium = document.getElementById('iframe-helium');
+      const iframeNeon = document.getElementById('iframe-neon');
+      const stagePoster = document.getElementById('stage-poster');
+      const btnActivateStage = document.getElementById('btn-activate-stage');
+      const stageFullscreen = document.getElementById('stage-fullscreen');
+      const heroLaunchBtn = document.getElementById('hero-launch-btn');
+
+      let stageActivated = false;
+      let currentMode = 'neon';
+
+      function ensureIframeLoaded(frame, url) {
+        if (!frame.getAttribute('src')) {
+          frame.setAttribute('src', url);
+        }
+      }
+
+      function applyStageMode(mode, activate = false) {
+        currentMode = mode;
+        if (activate) {
+          stageActivated = true;
+          stagePoster.classList.add('is-hidden');
+        }
+
+        stageTabs.forEach((tab) => {
+          tab.setAttribute('aria-selected', String(tab.dataset.stageMode === mode));
+        });
+
+        stageGrid.classList.toggle('is-split', mode === 'split');
+        paneHelium.classList.toggle('is-hidden', mode === 'neon');
+        paneNeon.classList.toggle('is-hidden', mode === 'helium');
+
+        stageFullscreen.href = mode === 'helium' ? './helium/' : './neon/';
+        stageFullscreen.textContent =
+          mode === 'helium' ? 'Open Helium Full Screen' : 'Open Neon Full Screen';
+
+        if (stageActivated) {
+          if (mode === 'helium' || mode === 'split') {
+            ensureIframeLoaded(iframeHelium, './helium/');
+          }
+          if (mode === 'neon' || mode === 'split') {
+            ensureIframeLoaded(iframeNeon, './neon/');
+          }
+        }
+      }
+
+      stageTabs.forEach((tab) => {
+        tab.addEventListener('click', () => applyStageMode(tab.dataset.stageMode, true));
+      });
+
+      btnActivateStage.addEventListener('click', () => applyStageMode(currentMode, true));
+      heroLaunchBtn.addEventListener('click', () => applyStageMode(currentMode, true));
+
+      // Auto-activate the single active live 3D scene smoothly once scrolled into view
+      if ('IntersectionObserver' in window) {
+        const liveSection = document.getElementById('live-stage');
+        const observer = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((e) => e.isIntersecting) && !stageActivated) {
+              applyStageMode(currentMode, true);
+              observer.disconnect();
+            }
+          },
+          { rootMargin: '120px 0px' }
+        );
+        observer.observe(liveSection);
+      }
+
+      // Interactive Curtain Comparison Slider (pointer + keyboard accessible)
+      const compareRange = document.getElementById('compare-range');
+      const compareOverlay = document.getElementById('compare-overlay');
+      const compareDivider = document.getElementById('compare-divider');
+
+      function updateCompare(val) {
+        const pct = Math.max(0, Math.min(100, Number(val)));
+        compareOverlay.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+        compareDivider.style.left = `${pct}%`;
+      }
+
+      compareRange.addEventListener('input', (e) => updateCompare(e.target.value));
+      updateCompare(compareRange.value);
     </script>
   </body>
 </html>
