@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230c2e7a' stroke='%23ebc46e' stroke-width='2'/%3E%3Cpath d='M16 5v22M5 16h22M8 8l16 16M24 8L8 24' stroke='%23f4f8ff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <title>Winter Snow Globe — Interactive 3D Scene</title>
+    <meta
+      name="description"
+      content="An interactive procedural 3D Christmas snow globe crafted with Three.js, WebGL, custom shaders, and real-time snowfall physics."
+    />
+    <script type="module" crossorigin src="./assets/index-CDNPHixe.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D134SxOE.css">
+  </head>
+  <body>
+    <canvas id="scene-canvas" aria-label="Interactive 3D Christmas Snow Globe"></canvas>
+
+    <header class="hud-header" aria-label="Scene title">
+      <p class="eyebrow">Procedural WebGL</p>
+      <h1>Winter Snow Globe</h1>
+    </header>
+
+    <div class="hud-controls" role="toolbar" aria-label="Snow globe controls">
+      <button id="btn-shake" class="btn-primary" type="button" aria-label="Shake the snow globe">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07" />
+        </svg>
+        <span>Shake</span>
+      </button>
+
+      <button id="btn-snow" class="btn-icon" type="button" title="Toggle heavy snowfall" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v18M5.2 7l13.6 10M18.8 7L5.2 17" />
+          <circle cx="12" cy="12" r="2.2" />
+        </svg>
+        <span>Snow</span>
+      </button>
+
+      <button id="btn-rotate" class="btn-icon" type="button" title="Toggle gentle auto-rotation" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-3-6.7L21 8" />
+          <path d="M21 3v5h-5" />
+        </svg>
+        <span>Orbit</span>
+      </button>
+
+      <button id="btn-reset" class="btn-icon" type="button" title="Reset camera view">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        <span>Reset</span>
+      </button>
+    </div>
+
+    <p class="hud-hint" id="hud-hint">
+      Drag to orbit &middot; Scroll to zoom &middot; Right-drag to pan &middot; Double-click to reset
+    </p>
+
+  </body>
+</html>
